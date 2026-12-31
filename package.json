@@ -1,0 +1,70 @@
+{
+  "name": "etiqueta-pronta",
+  "productName": "Etiqueta Pronta",
+  "version": "1.0.2",
+  "description": "Criação e impressão de etiquetas de preço em folha A4",
+  "author": "Etiqueta Pronta",
+  "private": true,
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/core.test.js",
+    "test:e2e": "node --test --test-concurrency=3 test/ui.test.js test/list.test.js test/fit.test.js test/pdf.test.js test/print.test.js test/printdialog.test.js test/restart.test.js",
+    "dist": "electron-builder --win portable --x64 --publish never",
+    "dist:dir": "electron-builder --win dir --x64 --publish never"
+  },
+  "devDependencies": {
+    "@fontsource/barlow-condensed": "^6.0.2",
+    "@fontsource/onest": "^6.0.2",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "pdfjs-dist": "^6.5.438",
+    "playwright-core": "^1.66.1"
+  },
+  "build": {
+    "appId": "br.etiquetapronta.app",
+    "productName": "Etiqueta Pronta",
+    "copyright": "Etiqueta Pronta",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "npmRebuild": false,
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signExecutable": false
+    },
+    "nsis": {
+      "artifactName": "Etiqueta-Pronta-Instalador-${version}.${ext}",
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Etiqueta Pronta",
+      "installerLanguages": [
+        "pt_BR"
+      ],
+      "language": "1046",
+      "deleteAppDataOnUninstall": false,
+      "differentialPackage": false
+    },
+    "portable": {
+      "artifactName": "Etiqueta-Pronta-Portatil-${version}.${ext}"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "compression": "store"
+  }
+}

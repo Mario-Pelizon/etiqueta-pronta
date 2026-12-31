@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'">
+<title>Etiqueta Pronta</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<header class="titlebar">
+  <span class="brand" role="img" aria-label="Total Health Suplementos"><span aria-hidden="true"><b>Total Health</b><i>SUPLEMENTOS</i></span></span>
+</header>
+
+<main>
+  <aside class="panel glass" aria-label="Montar etiquetas">
+    <div class="panel-scroll">
+      <section>
+        <h2>Tamanho da etiqueta</h2>
+        <div class="size-row">
+          <label class="field">
+            <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M5 4.5 8 1.8l3 2.7M5 11.5l3 2.7 3-2.7"/></svg>Altura</span>
+            <span class="unit"><input id="height" inputmode="decimal" autocomplete="off" maxlength="12"><b>cm</b></span>
+          </label>
+          <span class="times" aria-hidden="true">×</span>
+          <label class="field">
+            <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M4.5 5 1.8 8l2.7 3M11.5 5l2.7 3-2.7 3"/></svg>Largura</span>
+            <span class="unit"><input id="width" inputmode="decimal" autocomplete="off" maxlength="12"><b>cm</b></span>
+          </label>
+        </div>
+        <div id="presets" class="chips" role="group" aria-label="Tamanhos prontos"></div>
+        <p id="size-note" class="note" aria-live="polite"></p>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>Etiquetas</h2>
+          <button id="clear" class="btn quiet small" type="button">Limpar tudo</button>
+        </div>
+        <div id="items"></div>
+        <button id="add" class="btn add" type="button">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11"/></svg>Adicionar outra etiqueta
+        </button>
+      </section>
+
+      <details id="settings">
+        <summary>Aparência e ajustes da folha</summary>
+        <div class="settings-body">
+          <fieldset>
+            <legend>Modelo</legend>
+            <div class="segmented">
+              <label><input type="radio" name="style" value="band"><span>Faixa colorida</span></label>
+              <label><input type="radio" name="style" value="light"><span>Econômico (menos tinta)</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Cor</legend>
+            <div id="colors" class="swatches"></div>
+          </fieldset>
+          <div class="pair">
+            <label class="field"><span>Margem da folha</span><span class="unit"><input id="margin" inputmode="decimal" autocomplete="off" maxlength="6"><b>mm</b></span></label>
+            <label class="field"><span>Espaço entre etiquetas</span><span class="unit"><input id="gap" inputmode="decimal" autocomplete="off" maxlength="6"><b>mm</b></span></label>
+          </div>
+          <label class="switch"><input id="cut" type="checkbox"><i></i><span>Linhas para recortar</span></label>
+          <label class="switch"><input id="rotate" type="checkbox"><i></i><span>Girar etiquetas na folha</span></label>
+        </div>
+      </details>
+    </div>
+  </aside>
+
+  <section class="stage" aria-label="Prévia da folha">
+    <div id="scroller" class="scroller" tabindex="0" aria-label="Folhas A4"><div id="sheets" class="sheets"></div></div>
+
+    <div class="topbar glass">
+      <button id="prev" class="btn icon" type="button" aria-label="Folha anterior" title="Folha anterior"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+      <span id="page-label" aria-live="polite"></span>
+      <button id="next" class="btn icon" type="button" aria-label="Próxima folha" title="Próxima folha"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+      <span class="sep"></span>
+      <button id="zoom-out" class="btn icon" type="button" aria-label="Diminuir" title="Diminuir"><svg viewBox="0 0 16 16"><path d="M3 8h10"/></svg></button>
+      <button id="zoom-fit" class="btn small" type="button" title="Mostrar a folha inteira">Folha inteira</button>
+      <button id="zoom-in" class="btn icon" type="button" aria-label="Aumentar" title="Aumentar"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
+    </div>
+
+    <div class="bottombar glass">
+      <div class="summary">
+        <p id="sum-main" aria-live="polite"></p>
+        <p id="sum-detail"></p>
+      </div>
+      <button id="fill" class="btn small" type="button"></button>
+      <div class="actions">
+        <button id="pdf" class="btn" type="button">Salvar PDF</button>
+        <button id="print" class="btn primary" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6V2.2h7V6M4.5 12H2.8V6h10.4v6h-1.7M4.5 9.8h7v4h-7z"/></svg>Imprimir</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<svg id="defs" class="defs" aria-hidden="true"></svg>
+
+<dialog id="print-dialog" class="glass" aria-labelledby="print-title">
+  <form method="dialog">
+    <h2 id="print-title">Imprimir</h2>
+    <label class="field"><span>Impressora</span><select id="printer"></select></label>
+    <p id="printer-note" class="note" aria-live="polite"></p>
+    <div class="pair">
+      <div class="field"><label for="copies">Cópias de cada folha</label>
+        <span class="stepper"><button type="button" data-step="-1" aria-label="Menos uma cópia">−</button><input id="copies" inputmode="numeric" maxlength="2" value="1"><button type="button" data-step="1" aria-label="Mais uma cópia">+</button></span></div>
+      <label class="field"><span>Cor</span><select id="color-mode"><option value="color">Colorido</option><option value="gray">Preto e branco</option></select></label>
+    </div>
+    <p id="print-cut" class="note warn" hidden></p>
+    <p id="print-total" class="total"></p>
+    <div class="dialog-actions">
+      <button id="system-dialog" class="btn quiet" type="button">Mais opções do Windows</button>
+      <span></span>
+      <button class="btn" value="cancel" type="submit">Cancelar</button>
+      <button id="print-go" class="btn primary" type="button">Imprimir</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast glass" role="status" hidden><span></span><button class="btn small" type="button" hidden></button></div>
+
+<script src="../core/layout.js"></script>
+<script src="../core/label.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
