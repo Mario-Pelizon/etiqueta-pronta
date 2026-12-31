@@ -8,7 +8,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
+html, body { height: 100%; margin: 0; overflow: clip; }
 body { background: var(--bg); color: var(--ink); font: 400 15px/1.45 "Onest", "Segoe UI", sans-serif; overflow: hidden; user-select: none; }
 h2, p, fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 h2 { font-size: 17px; font-weight: 600; line-height: 1.25; }
@@ -34,9 +34,9 @@ svg { display: block; }
 .brand b { font-size: 16px; font-weight: 700; color: #fff; }
 .brand i { font-style: normal; font-size: 9.5px; font-weight: 600; letter-spacing: .13em; color: #c5e02b; margin-top: 3px; }
 
-main { position: fixed; inset: 44px 0 0 0; display: grid; grid-template-columns: 412px 1fr; }
-.panel { margin: 4px 0 14px 14px; border-radius: 22px; overflow: hidden; z-index: 1; }
-.panel-scroll { height: 100%; overflow-y: auto; scroll-padding: 16px 0 72px; padding: 16px 18px; display: flex; flex-direction: column; gap: 18px; scrollbar-gutter: stable; }
+main { position: fixed; inset: 44px 0 0 0; display: grid; grid-template-columns: 412px 1fr; grid-template-rows: minmax(0, 1fr); }
+.panel { margin: 4px 0 14px 14px; border-radius: 22px; min-height: 0; overflow: clip; z-index: 1; }
+.panel-scroll { height: 100%; overflow-y: auto; scroll-padding: 16px 0; padding: 16px 18px; display: flex; flex-direction: column; gap: 18px; scrollbar-gutter: stable; }
 .panel-scroll > * { flex: none; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--input-line); border: 3px solid transparent; background-clip: content-box; border-radius: 9px; }
@@ -78,7 +78,7 @@ input::placeholder { color: var(--muted); opacity: .85; }
 .btn.quiet:hover { background: var(--fill-hover); color: var(--ink); }
 .btn.primary { background: var(--accent); border-color: transparent; color: var(--on-accent); font-weight: 600; padding: 0 22px; }
 .btn.primary:hover { background: var(--accent-strong); }
-.btn.add { width: 100%; min-height: 48px; margin-top: 10px; border: 1.5px dashed var(--accent); color: var(--accent); font-weight: 600; position: sticky; bottom: -8px; background: var(--add); }
+.btn.add { width: 100%; min-height: 48px; margin-top: 10px; border: 1.5px dashed var(--accent); color: var(--accent); font-weight: 600; background: var(--add); }
 .btn.add:hover { background: var(--add-hover); }
 
 /* Tamanho */
@@ -119,6 +119,8 @@ summary { font-weight: 600; cursor: pointer; padding: 6px 4px; border-radius: 8p
 .settings-body { display: grid; gap: 18px; padding: 12px 0 4px; }
 legend { margin-bottom: 6px; padding: 0; }
 .segmented { display: grid; grid-template-columns: 1fr 1.35fr; gap: 6px; }
+/* O campo real fica escondido dentro do próprio rótulo; sem isso, focar nele empurrava o painel. */
+.segmented label, .swatches label, .switch { position: relative; }
 .segmented input, .swatches input, .switch input { position: absolute; opacity: 0; pointer-events: none; }
 .segmented span { display: grid; place-items: center; min-height: 40px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--fill); font-size: 14px; cursor: pointer; text-align: center; }
 .segmented :checked + span { border: 2px solid var(--accent); font-weight: 600; }
@@ -135,7 +137,7 @@ legend { margin-bottom: 6px; padding: 0; }
 /* Prévia: as folhas passam por baixo das barras de vidro */
 .stage { position: relative; min-width: 0; }
 .scroller { position: absolute; inset: 0; overflow: auto; outline-offset: -4px; }
-.sheets { min-width: min-content; min-height: 100%; padding: 72px 28px 116px; display: flex; flex-wrap: wrap; gap: 26px; justify-content: safe center; align-content: safe center; }
+.sheets { min-width: min-content; min-height: 100%; padding: 84px 28px 116px; display: flex; flex-wrap: wrap; gap: 26px; justify-content: safe center; align-content: safe center; }
 .sheet { flex: none; width: var(--sheet-w, 480px); aspect-ratio: 210 / 297; background: #fff; border-radius: 3px; box-shadow: var(--paper-shadow); position: relative; }
 .sheet svg { width: 100%; height: 100%; }
 .sheet use { cursor: pointer; }
@@ -146,6 +148,7 @@ legend { margin-bottom: 6px; padding: 0; }
 .empty { max-width: 340px; text-align: center; color: var(--muted); align-self: center; }
 
 .glass.topbar, .glass.bottombar { background: var(--bar); }
+.glass.topbar { box-shadow: none; }
 .topbar { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 15px; }
 #page-label { min-width: 118px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sep { width: 1px; height: 22px; background: var(--line); margin: 0 6px; }
@@ -165,10 +168,14 @@ dialog .note { margin: -6px 0 0; }
 .total { font-size: 16px; font-weight: 500; padding: 12px 14px; background: var(--fill); border-radius: 12px; }
 .dialog-actions { display: flex; gap: 8px; }
 .dialog-actions span { flex: 1; }
+/* Tamanho fixo: o texto muda e o botão não pode ir parar onde estava o Cancelar. */
+#print-go { min-width: 212px; }
+#printer-note { min-height: 60px; }
 .dialog-actions .quiet { padding: 0 8px; margin-left: -8px; }
 
 .toast.glass { background: var(--glass-strong); }
-.toast { position: fixed; z-index: 5; left: 50%; bottom: 112px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 11px 14px 11px 18px; border-radius: 14px; font-weight: 500; max-width: 620px; }
+.toast { position: fixed; z-index: 5; left: calc(50% + 206px); bottom: 112px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 11px 14px 11px 18px; border-radius: 14px; font-weight: 500; max-width: 620px; }
+dialog .toast { position: static; transform: none; max-width: none; margin-top: 14px; }
 .toast.error-toast { color: var(--error); }
 
 @media (max-width: 1240px) {
@@ -177,6 +184,7 @@ dialog .note { margin: -6px 0 0; }
   .summary { flex-basis: 100%; }
   .actions { margin-left: auto; }
   .sheets { padding-bottom: 156px; }
+  body > .toast { left: calc(50% + 190px); bottom: 145px; }
 }
 @media (max-height: 760px) {
   .item-body .thumb { height: 78px; }

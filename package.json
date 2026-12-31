@@ -1,7 +1,7 @@
 {
   "name": "etiqueta-pronta",
   "productName": "Etiqueta Pronta",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Criação e impressão de etiquetas de preço em folha A4",
   "author": "Etiqueta Pronta",
   "private": true,
@@ -9,7 +9,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test test/core.test.js",
-    "test:e2e": "node --test --test-concurrency=3 test/ui.test.js test/list.test.js test/fit.test.js test/pdf.test.js test/print.test.js test/printdialog.test.js test/restart.test.js",
+    "test:e2e": "node --test --test-concurrency=3 test/ui.test.js test/settings.test.js test/list.test.js test/fit.test.js test/pdf.test.js test/print.test.js test/printdialog.test.js test/restart.test.js",
     "dist": "electron-builder --win portable --x64 --publish never",
     "dist:dir": "electron-builder --win dir --x64 --publish never"
   },

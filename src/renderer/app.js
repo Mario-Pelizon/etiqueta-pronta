@@ -77,8 +77,8 @@
     priceInput.addEventListener('blur', () => {
       const cents = Layout.parsePrice(item.price);
       if (cents !== null) priceInput.value = item.price = Layout.formatPrice(cents).slice(3);
-      showErrors(card, item, true);
       update();
+      afterClick(() => showErrors(card, item, true));
     });
     const qty = el('div', { className: 'field' }, el('label', { textContent: 'Quantas etiquetas?', htmlFor: 'qty-' + item.id }),
       stepper('qty-' + item.id, item.qty, Layout.LIMITS.qty, (v) => { item.qty = v; hideToast(); update(); }));
@@ -93,7 +93,7 @@
     const input = el('input', { id, value, inputMode: 'numeric', maxLength: 6, autocomplete: 'off' });
     const set = (v) => { const n = Math.min(max, Math.max(min, v)); input.value = n; onChange(n); };
     const read = () => Layout.parseQty(input.value);
-    input.addEventListener('input', () => { const n = read(); if (n >= min && n <= max) onChange(n); });
+    input.addEventListener('input', () => { const n = read(); if (n >= min) onChange(Math.min(n, max)); });
     input.addEventListener('blur', () => {
       const typed = read();
       set(typed || min);
@@ -111,6 +111,16 @@
       return b;
     };
     return el('span', { className: 'stepper' }, button('−', -1, 'Menos uma'), input, button('+', 1, 'Mais uma'));
+  }
+
+  /* O aviso de erro empurra o que está embaixo. Se apareceu no meio de um clique, o clique erraria o alvo: espera soltar. */
+  let pressing = false;
+  addEventListener('pointerdown', () => { pressing = true; }, true);
+  for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { pressing = false; }, true);
+  function afterClick(run) {
+    if (!pressing) return run();
+    const later = () => setTimeout(run);
+    addEventListener('pointerup', later, { once: true });
   }
 
   function nextOnEnter(e) {
@@ -277,12 +287,13 @@
     trackPage();
   }
 
+  const TOP = 84; // espaço da barra de cima, igual ao padding de .sheets
   function fitWidth() {
     const s = $('scroller');
-    return Math.max(220, Math.min((s.clientHeight - 72 - (innerWidth <= 1240 ? 156 : 116)) * 210 / 297, s.clientWidth - 56));
+    return Math.max(220, Math.min((s.clientHeight - TOP - (innerWidth <= 1240 ? 156 : 116)) * 210 / 297, s.clientWidth - 56));
   }
   function applyZoom() {
-    $('sheets').style.setProperty('--sheet-w', `${Math.round(zoom === 'fit' ? fitWidth() : zoom)}px`);
+    $('sheets').style.setProperty('--sheet-w', `${Math.floor(zoom === 'fit' ? fitWidth() : zoom)}px`);
   }
   function zoomBy(factor) {
     const width = zoom === 'fit' ? fitWidth() : zoom;
@@ -291,11 +302,18 @@
     goTo(currentPage, 'instant');
   }
 
+  /* Enquanto a rolagem animada não chega, a folha escolhida é a que vale, não a que está passando na tela. */
+  let travelling = false, travelTimer;
+  const arrive = () => { travelling = false; clearTimeout(travelTimer); };
   function goTo(page, behavior = 'smooth') {
     const sheet = $('sheets').children[page];
     if (!sheet || !plan.pages) return;
     const s = $('scroller');
-    s.scrollTo({ top: sheet.offsetTop - 72, behavior });
+    const top = Math.max(0, Math.min(sheet.offsetTop - TOP, s.scrollHeight - s.clientHeight));
+    travelling = Math.abs(s.scrollTop - top) > 1;
+    clearTimeout(travelTimer);
+    travelTimer = setTimeout(arrive, 1500);
+    s.scrollTo({ top, behavior });
     setPage(page);
   }
   function setPage(page) {
@@ -406,6 +424,7 @@
         syncConfig(); update();
       });
     }
+    $('settings').addEventListener('toggle', () => { if ($('settings').open) $('settings').scrollIntoView({ block: 'start' }); });
     $('cut').addEventListener('change', (e) => { config.cutLines = e.target.checked; update(); });
     $('rotate').addEventListener('change', (e) => { config.rotate = e.target.checked; update(); });
     for (const r of document.querySelectorAll('[name=style]')) r.addEventListener('change', () => { config.style = r.value; update(); });
@@ -479,6 +498,7 @@
     if (busy || $('print').disabled || !readyToPrint()) return;
     $('printer').replaceChildren(el('option', { textContent: 'Procurando impressoras…' }));
     $('printer').disabled = true;
+    $('copies').value = 1;
     printers = []; // nada de lista antiga enquanto procura
     drawPrintDialog();
     $('print-dialog').showModal();
@@ -516,7 +536,6 @@
       b.addEventListener('click', () => { config.marginMm = need; syncConfig(); save(); draw(); drawPrintDialog(); });
       if (fixable) note.append(b);
     } else note.textContent = 'Impressora pronta. As etiquetas cabem na área que ela imprime.';
-    note.hidden = !note.textContent;
     $('print-cut').hidden = !cutText.size;
     $('print-cut').textContent = cutText.size ? `${plural(cutText.size, 'etiqueta tem', 'etiquetas têm')} texto cortado porque não coube. Use um texto menor ou uma etiqueta maior.` : '';
     $('print-total').textContent = `Vai usar ${plural(total, 'folha A4', 'folhas A4')} e imprimir ${plural(plan.total * copies(), 'etiqueta', 'etiquetas')}`;
@@ -561,7 +580,10 @@
     $('zoom-in').addEventListener('click', () => zoomBy(1.25));
     $('zoom-out').addEventListener('click', () => zoomBy(0.8));
     $('zoom-fit').addEventListener('click', () => { zoom = 'fit'; applyZoom(); goTo(currentPage, 'instant'); });
-    $('scroller').addEventListener('scroll', () => requestAnimationFrame(trackPage), { passive: true });
+    $('scroller').addEventListener('scroll', () => requestAnimationFrame(() => { if (!travelling) trackPage(); }), { passive: true });
+    $('scroller').addEventListener('scrollend', arrive);
+    $('scroller').addEventListener('pointerdown', arrive);
+    $('scroller').addEventListener('wheel', arrive, { passive: true });
     $('scroller').addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.12 : 0.89); } }, { passive: false });
     $('sheets').addEventListener('click', (e) => {
       const use = e.target.closest('[data-item]');
@@ -571,13 +593,13 @@
     $('print').addEventListener('click', openPrint);
     $('print-go').addEventListener('click', sendPrint);
     $('system-dialog').addEventListener('click', systemPrint);
-    $('printer').addEventListener('change', drawPrintDialog);
+    $('printer').addEventListener('change', () => { hideToast(); drawPrintDialog(); });
     $('copies').addEventListener('input', drawPrintDialog);
     $('copies').addEventListener('blur', () => { $('copies').value = copies(); });
     $('copies').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
     for (const b of document.querySelectorAll('[data-step]')) b.addEventListener('click', () => { $('copies').value = Math.min(99, Math.max(1, copies() + Number(b.dataset.step))); drawPrintDialog(); });
     $('print-dialog').addEventListener('close', () => document.body.append($('toast')));
-    addEventListener('resize', applyZoom);
+    addEventListener('resize', () => { applyZoom(); if (plan.pages > 1) goTo(currentPage, 'instant'); });
     addEventListener('beforeunload', flush);
     addEventListener('keydown', (e) => {
       if (e.ctrlKey && e.key.toLowerCase() === 'p') { e.preventDefault(); if (!$('print-dialog').open) openPrint(); }
